@@ -1,0 +1,17 @@
+{
+  "name": "Candidate",
+  "summary": "Data science graduate with experience in Python, statistics, financial analysis, and dashboarding.",
+  "skills": ["Python", "Pandas", "NumPy", "Tableau", "Statistics", "Git"],
+  "experience": [
+    "Built analytics workflows for financial datasets.",
+    "Created dashboards and communicated findings to stakeholders."
+  ],
+  "projects": [
+    "Developed a predictive modelling project using machine learning.",
+    "Performed data cleaning, feature engineering, and reporting."
+  ],
+  "education": [
+    "Master of Data Science",
+    "Bachelor of Finance"
+  ]
+}

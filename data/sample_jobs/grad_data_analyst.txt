@@ -1,0 +1,6 @@
+Graduate Data Analyst
+Company: Example Analytics
+
+Required skills: Python, SQL, Tableau, statistics, stakeholder communication
+Preferred skills: machine learning, dashboarding, A/B testing
+Responsibilities: analyse datasets, build reports, support decision-making, communicate insights to stakeholders

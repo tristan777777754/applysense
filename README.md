@@ -1,106 +1,172 @@
 # ApplySense
 
-ApplySense is a local AI-assisted resume-to-job fit analysis workspace.
+ApplySense is an AI-assisted resume-to-job fit analysis tool built with **Python, FastAPI, and Streamlit**.
 
-It helps a job seeker:
-- compare a resume against a job description
-- understand fit, gaps, and keyword coverage
-- decide whether a role is worth prioritising
-- generate practical tailoring suggestions before applying
+It helps a job seeker answer four practical questions before applying:
+- **Is this role a strong target?**
+- **Why does it fit, or not fit?**
+- **What skills or keywords are missing?**
+- **What should I change in my application next?**
 
-This project is built as a **portfolio-ready product prototype**:
+This repo is positioned as a **portfolio-ready product prototype**:
 - credible enough for demos and interviews
-- lightweight enough to run locally
-- structured so it can grow into a deeper LLM-backed application later
+- practical enough to run locally
+- designed with an explainable scoring layer instead of pure black-box AI
+
+---
 
 ## What it does
 
-### Core analysis
+### Candidate + role analysis
 - parses resume content into a structured candidate profile
 - parses a job description into a structured role profile
-- computes a weighted fit score
+- scores candidate-role fit using weighted matching logic
 - labels fit as:
   - Strong fit
   - Promising fit
   - Partial fit
   - Stretch fit
-- identifies strengths, gaps, and extracted job keywords
+- identifies strengths, gaps, and extracted role keywords
 
 ### Tailoring support
 - suggests a role-aligned professional summary
-- proposes stronger resume bullet rewrites
+- rewrites resume bullets into stronger role-facing wording
 - highlights missing keywords to incorporate
-- surfaces interview talking points
+- generates interview talking points
 
-### Workspace features
-- Streamlit analysis workspace with staged workflow
+### Product workflow
+- staged Streamlit workspace
 - job URL import for public role pages
 - multi-role comparison and ranking
 - persistent saved analyses stored locally
-- exportable report output
-- optional debug mode for parsed structured data
+- exportable analysis reports
+- optional debug mode for structured parsed data
+
+---
+
+## Why this project is interesting
+
+A lot of AI career tools collapse into a vague “upload resume, get magic score” experience.
+
+ApplySense takes a more deliberate approach:
+- **fit scoring stays deterministic and explainable**
+- **LLM usage is optional and constrained to tailoring text**
+- **fallback behavior is first-class**, so the app still works without paid model access
+
+That hybrid design keeps the product more trustworthy, more stable, and easier to explain.
+
+---
 
 ## Trust model
 
-ApplySense is intentionally hybrid:
-- **scoring is heuristic and directional**, not a hiring guarantee
-- default operation works locally without requiring external AI APIs
-- structured parsing and fit scoring remain explainable
-- generation can be extended later with external LLM providers if needed
+ApplySense is intentionally hybrid.
 
-## Interfaces
-- **FastAPI backend** for programmatic access
-- **Streamlit UI** for live demo, screenshots, and portfolio presentation
+### Deterministic layer
+These stay local, explainable, and non-LLM-driven:
+- fit score
+- fit band
+- role ranking
+- strengths / gaps identification
 
-## Demo flow
-1. Add a candidate resume
-2. Add or import a target role
-3. Review parsed candidate and role summaries
-4. Generate a fit report
-5. Optionally compare multiple roles or reopen saved reports
+### AI-assisted layer
+These can optionally use OpenAI when configured:
+- summary rewrite
+- bullet rewrites
+- interview talking points
 
-## Why this works as a portfolio project
+If external AI is unavailable, the app falls back to a built-in local generation path.
 
-This project demonstrates:
-- Python application design
-- FastAPI backend development
-- Pydantic schema modelling
-- scoring and ranking logic
-- lightweight NLP / keyword extraction
-- product-oriented Streamlit UX design
-- iterative multi-agent review and refinement
-- an AI-ready architecture without hard dependency on API keys
+---
 
-## Project structure
+## Current status
 
-```text
-ai-job-copilot/
-  app/
-    __init__.py
-    generation.py
-    main.py
-    schemas.py
-    scoring.py
-    storage.py
-  data/
-    sample_jobs/
-    sample_resumes/
-  tests/
-    test_api.py
-    test_scoring.py
-    test_storage.py
-  streamlit_app.py
-  requirements.txt
-  pytest.ini
-  README.md
+### Completed
+- credibility-first product hardening
+- multi-role comparison
+- persistent saved analyses
+- job URL ingestion
+- fallback-safe optional OpenAI integration
+- live provider request path verified
+- graceful fallback on provider failure / quota issues
+
+### Current reality
+This is a **strong prototype**, not a production SaaS product.
+
+It is best described as:
+- demo-ready
+- portfolio-ready
+- interview-ready
+- architecture-ready for deeper AI integration later
+
+---
+
+## Architecture
+
+### Backend
+- **FastAPI** for analysis endpoints
+- **Pydantic** schemas for structured data contracts
+- local scoring logic for fit analysis
+- optional OpenAI-backed tailoring generation
+
+### Frontend
+- **Streamlit** product-style workspace
+- staged workflow for candidate → role → review → results
+- compare-roles view and saved-analysis history
+
+### Data handling
+- local JSON persistence for saved analyses
+- sample resume and sample role data for demo flow
+
+---
+
+## Scoring approach
+
+Current weighted score:
+- **45%** skill overlap
+- **25%** keyword coverage
+- **30%** semantic similarity
+
+Semantic similarity is approximated using lightweight token-based comparison.
+
+This keeps the product:
+- cheap to run
+- explainable
+- stable for demos
+- more trustworthy than a pure keyword counter
+
+---
+
+## Optional OpenAI tailoring
+
+Phase 2 adds an optional OpenAI-backed tailoring path.
+
+### Behavior
+- fit scoring and role ranking remain deterministic
+- only tailoring suggestions are upgraded with the LLM
+- if no API key is configured, the app falls back to the built-in local generation layer
+- if the provider fails or returns invalid output, the app falls back instead of breaking `/analyze`
+
+### Environment variables
+- `OPENAI_API_KEY` — enables OpenAI-assisted tailoring
+- `OPENAI_MODEL` — optional model override
+- `APPLYSENSE_LLM_MODEL` — legacy alias still supported
+- `OPENAI_TIMEOUT_SECONDS` — optional request timeout override
+- `OPENAI_BASE_URL` — optional OpenAI-compatible endpoint override
+
+### Example
+
+```bash
+export OPENAI_API_KEY=your_key_here
+export OPENAI_MODEL=gpt-4.1-mini
 ```
+
+---
 
 ## Quick start
 
 ### 1. Create a virtual environment
 
 ```bash
-cd /home/parallels/.openclaw/workspace/ai-job-copilot
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -121,13 +187,9 @@ Open:
 - `http://127.0.0.1:8000`
 - `http://127.0.0.1:8000/docs`
 
-### 4. Run the demo UI
-
-In a second terminal:
+### 4. Run the Streamlit app
 
 ```bash
-cd /home/parallels/.openclaw/workspace/ai-job-copilot
-source .venv/bin/activate
 streamlit run streamlit_app.py
 ```
 
@@ -137,61 +199,64 @@ streamlit run streamlit_app.py
 pytest -q
 ```
 
-## Scoring approach
+---
 
-Current weighted score:
-- **45%** skill overlap
-- **25%** keyword coverage
-- **30%** semantic similarity
+## Project structure
 
-Semantic similarity is approximated with:
-- Jaccard overlap over cleaned tokens
-- cosine-similarity-style token comparison
-
-This keeps the app lightweight and explainable while still feeling more realistic than a simple keyword counter.
-
-## Current limits
-
-This is a strong prototype, not a production SaaS application.
-
-Current limits include:
-- local-only persistence
-- Streamlit session-state-driven workflow
-- heuristic scoring rather than recruiter-ground-truth evaluation
-- no authentication, billing, or deployment stack
-
-## Optional LLM tailoring
-
-Phase 2 adds an optional OpenAI-backed tailoring path.
-
-Behavior:
-- fit scoring and role ranking remain deterministic
-- only tailoring suggestions are upgraded with the LLM
-- if no API key is configured, the app falls back to the built-in local generation layer
-- if the provider fails or returns bad output, the app falls back instead of breaking `/analyze`
-
-Environment variables:
-- `OPENAI_API_KEY` — enables OpenAI-assisted tailoring
-- `OPENAI_MODEL` — optional model override
-- `APPLYSENSE_LLM_MODEL` — legacy alias still supported
-- `OPENAI_TIMEOUT_SECONDS` — optional request timeout override
-- `OPENAI_BASE_URL` — optional OpenAI-compatible endpoint override
-
-Example:
-
-```bash
-export OPENAI_API_KEY=your_key_here
-export OPENAI_MODEL=gpt-4.1-mini
+```text
+applysense/
+  app/
+    generation.py
+    llm.py
+    main.py
+    parsing.py
+    schemas.py
+    scoring.py
+    storage.py
+  data/
+    sample_jobs/
+    sample_resumes/
+  tests/
+    test_api.py
+    test_llm.py
+    test_llm_fallback.py
+    test_parsing.py
+    test_scoring.py
+    test_storage.py
+  streamlit_app.py
+  requirements.txt
+  pytest.ini
+  README.md
 ```
 
-## Good next steps
-- richer URL ingestion for more job board formats
-- stronger comparison UX and side-by-side role views
-- SQLite/Postgres-backed history
-- deployment on Render / Railway
+---
+
+## Current limitations
+
+- local-only persistence
+- Streamlit session-state-driven UX
+- heuristic scoring rather than recruiter ground-truth evaluation
+- no auth, billing, or multi-user deployment stack
+- live OpenAI success depends on quota / billing availability
+
+---
+
+## Why this works well as a portfolio project
+
+This project demonstrates:
+- Python application architecture
+- FastAPI backend development
+- Pydantic data modelling
+- lightweight NLP / keyword extraction
+- explainable scoring and ranking logic
+- product-oriented Streamlit UX design
+- graceful fallback handling for external AI integration
+- iterative, reviewer-driven product refinement
+
+---
 
 ## Interview explanation
 
-If asked how it works, a concise explanation is:
+If asked how it works:
 
-> I built a lightweight resume-job fit analysis tool that parses structured resume and job data, scores fit using hybrid matching logic, identifies strengths and gaps, and generates practical tailoring suggestions through a FastAPI backend and Streamlit product prototype.
+> I built a resume-to-job fit analysis tool that parses structured resume and role data, scores fit using deterministic matching logic, identifies strengths and gaps, and layers in optional AI-assisted tailoring for better application suggestions without turning the core product into a black box.
